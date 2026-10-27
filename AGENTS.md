@@ -1,5 +1,7 @@
 # 睿度文档工程
 
+> AI coding agent 指令（Claude Code 在无 CLAUDE.md 时读取本文件；Codex / Cursor 等原生读取）。
+
 ## 项目
 
 VitePress 技术文档站点，产品线：
