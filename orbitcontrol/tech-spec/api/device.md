@@ -10,7 +10,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "", // 设备序列号
     "data": {
       "device_type": "", // 设备类型
@@ -30,7 +30,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "data": {
       "registration_status": "registered", // pending | registered | rejected
       "device_id": "uuid-456",
@@ -48,7 +48,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "device_type": "", // 设备类型
@@ -94,7 +94,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
       "type": "set_mode",
@@ -120,7 +120,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "position": {
@@ -146,7 +146,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "linear": {
@@ -171,7 +171,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "latitude": 22.9921234, // 纬度
@@ -191,7 +191,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "temperature": 25.0, // 温度
@@ -213,7 +213,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "x": 100.0, // 前后方向速度，x 轴线速度
@@ -232,7 +232,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {}
   }
@@ -248,7 +248,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
       "type": "set_charging",
@@ -290,7 +290,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
       "type": "set_light",
@@ -337,7 +337,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
       "type": "play_voice",
@@ -380,7 +380,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     // 所有配置项都为可选，选择性下发需要修改的配置项即可
     "data": {
@@ -407,7 +407,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     // 数据结构和 `profile/desired` 相同
     "data": {

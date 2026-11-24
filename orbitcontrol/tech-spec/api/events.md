@@ -8,7 +8,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191", // 设备序列号
     "data": {
       "id": 2001, // Event ID，参考错误码说明

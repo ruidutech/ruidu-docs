@@ -9,7 +9,7 @@
   ```json
   {
     "msg_id": "uuid-801",
-    "timestamp": 1757403900, // Unix 时间戳
+    "timestamp": 1757403900000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191", // 设备序列号
     "data": {
       "alarm_type": "person_fallen", // 警报类型（必填，开放词表）
@@ -37,6 +37,7 @@
 | `fire_lane_blocked` | 消防占道 | warning |
 | `access_anomaly` | 门禁异常 | warning |
 | `person_fallen` | 人员倒地 | critical |
+| `zone_occupied` | 禁占区占用 | warning |
 
 ## 平台处理规则
 

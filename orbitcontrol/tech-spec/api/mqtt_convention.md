@@ -58,7 +58,7 @@ MQTT 标准 不支持 `{}` 占位符，需使用 `显式路径`， 通配符仅�
 ```json
 {
   "msg_id": "uuid-456",                 // 消息ID，仅使用与需要Ack的消息
-  "timestamp": 1757403776, // Unix 时间戳  // 时间戳
+  "timestamp": 1757403776000, // Unix 时间戳（毫秒）
   "data": {                             // 业务数据
     "device_id": "001",
     "battery": 89,
@@ -86,7 +86,7 @@ MQTT 标准 不支持 `{}` 占位符，需使用 `显式路径`， 通配符仅�
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "set_mode", // 命令标识，与专属 topic 末段一致
@@ -111,7 +111,7 @@ MQTT 标准 不支持 `{}` 占位符，需使用 `显式路径`， 通配符仅�
   ```json
   {
     "msg_id": "uuid-789", // 被响应命令的 msg_id，原样回显
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "set_mode", // 命令标识，与下行 data.type 一致

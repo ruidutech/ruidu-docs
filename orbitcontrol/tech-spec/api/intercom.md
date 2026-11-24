@@ -21,7 +21,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
       "type": "start_intercom",
@@ -62,7 +62,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": { "type": "stop_intercom" }
   }

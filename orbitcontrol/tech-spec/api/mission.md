@@ -10,7 +10,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "data": {
       "mission_id": "uuid-901", // 任务ID，和任务配置关联，小车端可以配合任务详情进行缓存
       "updated_at": 1757403776000, // Unix 时间戳（毫秒），任务表 updated_at，版本比对锚点：启动单播时设备与本地已缓存版本一致则跳过重写
@@ -89,7 +89,7 @@
   ```json
   {
     "msg_id": "uuid-789", // 被响应指令的 msg_id，原样回显
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "mission_items", // 指令标识，与下行单播指令对应
@@ -124,7 +124,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "mission_start",
@@ -156,7 +156,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "pause_continue",
@@ -187,7 +187,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "mission_stop"
@@ -219,7 +219,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "mission_id": "uuid-789",
@@ -271,7 +271,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "component_id": 106, // 组件ID，默认106(云台相机)
@@ -320,7 +320,7 @@
   ```json
   {
     "msg_id": "uuid-789", // 要和 media_upload/req 接口对应
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "result": "accepted", // [!code ++] 处理结果，字典同 command_ack 的 result：accepted / denied（请求被拒，勿原样重试）/ failed（平台故障，可退避重试）
@@ -345,7 +345,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "upload_id": "uuid-for-db-record", // 对应申请时的 ID

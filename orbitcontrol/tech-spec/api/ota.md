@@ -54,7 +54,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "ota_upgrade",
@@ -96,7 +96,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-790",
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "type": "ota_cancel",
@@ -121,7 +121,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-100",
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "task_id": "0199b8d0-...",
@@ -141,7 +141,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-100", // 复用请求的 msg_id
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "task_id": "0199b8d0-...",
@@ -173,7 +173,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-200",
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "task_id": "0199b8d0-...",
@@ -209,7 +209,7 @@ sequenceDiagram
   ```json
   {
     "msg_id": "uuid-300",
-    "timestamp": 1757403776,
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "versions": {

@@ -11,7 +11,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "pitch": -30.0, // 俯仰角，根据控制模式，分别表示速度值或者具体角度
@@ -34,7 +34,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "component_id": "1", // 云台设备ID，1-6 或者其他字符串标识
@@ -55,7 +55,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "interval": 2.0, // 抓拍间隔，0表示只拍一张
@@ -73,7 +73,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {}
   }
@@ -89,7 +89,7 @@
   ```json
   {
     "msg_id": "uuid-789", // 与开始抓拍的 msg_id 保持一致
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "status": 0 // 0-停止；1-开始（进行中）
@@ -106,7 +106,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "duration_seconds": 1 // 录像时长，单位秒，0 表示一直录像，直到收到 `stop_record` 消息
@@ -123,7 +123,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {}
   }
@@ -139,7 +139,7 @@
   ```json
   {
     "msg_id": "uuid-789", // 与开始录像的 msg_id 保持一致
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       "status": 0 // 0-停止；1-开始（进行中）
@@ -156,7 +156,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       // -1..1，正数：zoom in/narrow，负数：zoom out/wide，0：停止
@@ -177,7 +177,7 @@
   ```json
   {
     "msg_id": "uuid-789",
-    "timestamp": 1757403776, // Unix 时间戳
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
       // 焦距，focus+/focus-，0表示停止，自动模式下忽略
