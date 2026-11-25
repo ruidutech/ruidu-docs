@@ -1,6 +1,6 @@
 # 路网相关
 
-> 路网（Route Graph）指导导航系统按虚拟路径移动：节点（路经点/充电点/电梯点/
+> 路网（Route Graph）指导导航系统按虚拟路径移动：节点（路经点/充电点/出入点/
 > 停靠点）+ 有向边（限速/代价/动作）+ 区域（禁行区/缓行区）。
 
 ## 分发模型
@@ -62,7 +62,7 @@
   "properties": {
     "id": 2,
     "frame": "map",
-    "metadata": { "class": "charger", "yaw": 1.5708 },
+    "metadata": { "class": "charger", "name": "1 号充电桩", "yaw": 1.5708 },
     "operations": {
       "charge": { "type": "charge", "trigger": "NODE", "metadata": { "service_name": "/dock_charge" } }
     }
@@ -76,12 +76,13 @@
 | `id` | properties | uint32，全文件唯一（含边/区域），必填 |
 | `frame` | properties | 坐标系，可选，缺省为地图 frame |
 | `coordinates` | geometry | `[x, y]` 或 `[x, y, z]`（z 为高度，无人机场景；地面机器人省略）。轴序恒为 x=东向、y=北向：本地栅格图为米制（ROS ENU）；wgs84 地图为 `[经度, 纬度]`（GeoJSON RFC 7946 顺序） |
-| `metadata.class` | properties | 语义分类：`waypoint` / `charger` / `elevator` / `dock`，开放扩展 |
+| `metadata.class` | properties | 语义分类：`waypoint` / `charger` / `portal` / `dock`，开放扩展 |
+| `metadata.name` | properties | 人类可读名称，可选（如出入点「东门」「西门」）；供平台界面与运维识别，设备侧可忽略 |
 | `metadata.yaw` | properties | 朝向（弧度），可选；纯路经点省略。语义 yaw：0=东向，逆时针为正（即 atan2(dy, dx)），两个坐标帧通用 |
 | `operations` | properties | 动作集，可选（见"operations 约定"） |
 
 - `charger`：充电点（yaw 为入位朝向）
-- `elevator`：电梯点（仅标记位置，楼层映射等经 metadata 扩展）
+- `portal`：出入点。跨图连接端点：经平台 `map_links` 与其他图的出入点配对（节点对引用，位姿由平台下发时从本路网展开）。`yaw` = 驶入本图朝向（切图后 init_pose 用，见 map.md「map_links 语义」）；同图多个出入点靠 `metadata.name` 区分（东门/西门）
 - `dock`：停靠点（yaw 为停靠朝向）
 
 ### 边（LineString）
@@ -168,6 +169,7 @@
 | `abs_speed_limit` | 边 | 绝对限速 m/s |
 | `penalty` | 节点/边 | 代价惩罚 |
 | `class` | 节点 | 语义分类 |
+| `name` | 节点 | 人类可读名称 |
 | `yaw` | 节点 | 朝向（弧度） |
 | `service_name` | operation | 触发服务名 |
 | `geometry_type` / `control_points` | 边 | 曲线参数 |
@@ -197,7 +199,7 @@
       "type": "Feature",
       "properties": {
         "id": 2,
-        "metadata": { "class": "charger", "yaw": 1.5708 },
+        "metadata": { "class": "charger", "name": "1 号充电桩", "yaw": 1.5708 },
         "operations": {
           "charge": { "type": "charge", "trigger": "NODE", "metadata": { "service_name": "/dock_charge" } }
         }
