@@ -249,6 +249,20 @@ pcd 为 gzip 压缩后字节）。上传失败或 URL 过期的文件，重新�
         { "map_id": "uuid-map-id-1", "version": 3, "kind": "map" },
         { "map_id": "uuid-map-id-2", "version": 1, "kind": "wgs84" }
       ],
+      // ← 新增 2026-11-24（跨图导航）：站点图间连接（map_links）全量快照，语义见下文
+      "map_links": {
+        "updated_at": 1757403776000, // 版本锚：与本地缓存不等即整节全量替换
+        "links": [
+          {
+            "id": "uuid-link-1",
+            "map_a": "uuid-map-id-1", // 连接双向：A↔B 任一方向过桥同用此对 portal
+            "map_b": "uuid-map-id-2",
+            "pose_a": { "x": 12.5, "y": -3.0, "yaw": 0.0 }, // portal 在 map_a 局部坐标
+            "pose_b": { "x": -40.2, "y": 8.8, "yaw": 3.14 }, // portal 在 map_b 局部坐标
+            "enabled": true // false = 不参与规划
+          }
+        ]
+      },
       // 默认 false
       // true 表示强制全量重新下载：忽略本地 md5 比对，拉取版本全部文件并覆盖本地
       // （用于本地文件损坏、md5 列表失常等异常修复，不含任何任务调度语义）
@@ -296,11 +310,27 @@ pcd 为 gzip 压缩后字节）。上传失败或 URL 过期的文件，重新�
 全量重新下载该设备相关的地图文件并覆盖本地；查询响应用于静默对齐，
 `force_update` 恒为 false，按常规「版本比对 + 差异下载」处理。
 
+**map_links 语义**：
+
+- portal 成对出现于两张图的局部坐标系（`pose_a`/`pose_b`）；`map_a`↔`map_b` 双向，
+  任一方向过桥同用此对 portal；`enabled=false` 的连接不参与跨图规划
+- `updated_at` 为版本锚：设备与本地缓存**不等**即**整节全量替换**（快照式，无增量）；
+  与 `versions` 的比对**互相独立**——map_links 变化不触发地图文件下载，
+  地图版本变化不影响 map_links
+- 平台增删改连接后重播本清单；设备错过广播时经「地图同步查询」对齐自愈
+- 跨多图（A→B→C）的链路检索在设备侧全量快照上进行
+
+**地图版本语义约定**：版本升级为编辑语义（路网变更、地图细节编辑），
+**不改变 origin 与 resolution**，图局部坐标跨版本稳定；**重新扫图 = 新地图**
+（新 map_id，不走版本升级）。引用图局部坐标的数据（任务航点、map_links portal、
+区域监视先验）因此无需版本钉扎，携带 `map_version` 仅作新鲜度校验。
+
 ### 地图删除
 
 管理端调用 `DELETE /api/v1/maps/{id}` 删除地图（软删除）后，平台自动向站点广播
 最新版本清单（`site/{site_id}/map/sync`，`force_update=false`），被删地图不再
-出现在清单中。设备按文末「清单外地图处理」策略清理本地副本；错过广播的设备
+出现在清单中；引用该图的 map_links 连接由平台级联清理，`links` 中同步消失。
+设备按文末「清单外地图处理」策略清理本地副本；错过广播的设备
 在下次主动查询清单时亦可对齐。
 
 ### 地图下载请求
@@ -464,3 +494,51 @@ map_info.json 的来源按地图种类区分：本地栅格图（kind=map）由�
 由设备端策略处理（建议清理）。注意：清理不得波及设备自身建图/上传中的地图
 （save_map / reupload_map 已告知 map_id，属正常的 `awaiting_upload` 状态，
 上传完成后会重新进清单）。
+
+## 单点导航
+
+### goto
+
+业务语义的单点导航命令，统一命令通道的原生跨图入口。与 ROS 原生
+`navigate_to_pose`（[ros_msgs/navigation.md](../ros_msgs/navigation.md)，本机 ROS2 通道、仅当前图）
+分层：`goto` 携带目标地图，跨图展开由设备端完成。
+
+- **协议类型**: MQTT（统一命令通道）
+- **接口地址**: `device/:serial_number/command`（`data.type = goto`）
+- **接口方向**: 平台 -> 设备
+- **QoS**: 1
+- **请求参数**
+
+  ```json
+  {
+    "msg_id": "uuid-789",
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
+    "serial_number": "sn-191",
+    "data": {
+      "type": "goto",
+      "map_id": "uuid-map-2", // ← 新增 2026-11-24（跨图导航）：目标图；省略 = 当前图（同图直达）
+      "map_version": 3, // ← 新增 2026-11-24：新鲜度校验，与设备本地已装版本不一致回执 rejected
+      "x": 12.5, // 目标位置，map 系局部坐标（米）
+      "y": -8.3,
+      "yaw": 1.57, // 航向角（弧度），0 = 正东（x 正方向），逆时针为正
+      "speed": 0.8 // 可选，行进速度（米/秒）
+    }
+  }
+  ```
+
+- **回执**: `device/:serial_number/command_ack`（`type = goto`）——受理语义：
+  过渡序列已构建并启动；执行进度经位姿上报（map_pose 携带图归属）与切图事件跟踪，
+  终态不进回执
+
+- **跨图执行**（`map_id` ≠ 设备当前图）：设备按同步清单 `map_links` 自动展开
+  过渡序列——行驶至当前图 portal → 切换地图 → portal 固定位姿重定位 →
+  行驶至目标点；多图链路（A→B→C）在全量连接快照上检索、逐对展开
+
+- **回执 rejected 的失败面**：目标图未安装（设备本地无此图）；`map_version`
+  与本地已装版本不一致；无可用连接（enabled 的 map_links 缺失或 portal 不可达）
+
+::: tip 变更 2026-11-24（跨图导航）
+新增命令，设备端实现（过渡序列展开）、平台透传目标图。goto 与任务航点共用
+同一套跨图展开（相邻航点跨图行为见 [mission.md](./mission.md#任务下发)），
+map_links 随[地图同步广播](#地图同步广播) 分发。
+:::
