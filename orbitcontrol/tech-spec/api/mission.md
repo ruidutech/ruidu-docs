@@ -141,7 +141,7 @@
   - [MAV_CMD_MISSION_START](https://mavlink.io/en/messages/common.html#MAV_CMD_MISSION_START)
 
 ::: tip 变更 2026-11-24（告警取证回链）
-新增可选字段 `alarm_id`：告警取证任务（自动化流程"前往警报位置"触发）启动时由平台携带。设备将其与 `mission_id`/`execution_id` 一并写入执行上下文，媒体上传（[media_upload/req](#媒体上传)）时透传——平台侧 `alarm_id` 关联优先级高于 `mission_id`，实现取证媒体直接落告警名下。方案：orbit-base `docs/plans/alarm-evidence-mission/design.md`。
+新增可选字段 `alarm_id`：告警取证任务（自动化流程"前往警报位置"触发）启动时由平台携带。设备将其与 `mission_id`/`execution_id` 一并写入执行上下文，媒体上传（[media_upload/req](#媒体上传)）时透传——平台侧 `alarm_id` 关联优先级高于 `mission_id`，实现取证媒体直接落告警名下。
 :::
 
 ::: tip 变更 2026-10-20（mission 启动事务化）
