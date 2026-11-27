@@ -137,7 +137,8 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
     "data": {
       "type": "mission_start",
       "mission_id": "uuid-901", // 任务ID，需与任务下发时一致
-      "execution_id": "uuid-912" // 任务执行ID，唯一标志单次执行实例，车载端上传媒体数据时，需要与其关联
+      "execution_id": "uuid-912", // 任务执行ID，唯一标志单次执行实例，车载端上传媒体数据时，需要与其关联
+      "alarm_id?": "uuid-801" // ← 新增 2026-11-24（平台下发）：触发本任务的告警 ID，设备透传至 media_upload/req
     }
   }
   ```
@@ -146,6 +147,10 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
 
 - **Mavlink 参考**
   - [MAV_CMD_MISSION_START](https://mavlink.io/en/messages/common.html#MAV_CMD_MISSION_START)
+
+::: tip 变更 2026-11-24（告警取证回链）
+新增可选字段 `alarm_id`：告警取证任务（自动化流程"前往警报位置"触发）启动时由平台携带。设备将其与 `mission_id`/`execution_id` 一并写入执行上下文，媒体上传（[media_upload/req](#媒体上传)）时透传——平台侧 `alarm_id` 关联优先级高于 `mission_id`，实现取证媒体直接落告警名下。
+:::
 
 ::: tip 变更 2026-10-20（mission 启动事务化）
 下发通道由独立 topic `device/:serial_number/mission_start` 迁移至统一命令通道；新增受理回执（原为无回执下发）。启动事务时序：平台 `set_mode(auto)`（command_ack）→ `mission_items` 启动单播（[mission_ack](#任务回执)）→ `mission_start`（command_ack），三步全部确认后由[任务状态上报](#任务状态上报)跟踪执行。控制命令与任务数据传输分通道回执，对标 MAVLink：MAV_CMD 走 COMMAND_ACK、任务内容走 MISSION_ACK。
@@ -285,7 +290,7 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
       "component_id": 106, // 组件ID，默认106(云台相机)
       "mission_id?": "uuid-xxx", // 不传或传 null 时表示手动模式下的媒体文件
       "execution_id?": "uuid-987", // 同上
-      "alarm_id?": "uuid-301", // 告警关联键：与 device/:sn/alarm 上报的 alarm_id 同值（即平台告警 ID），标识本文件为告警证据（截图/clip），优先级高于 mission_id
+      "alarm_id?": "uuid-301", // 告警关联键：与 device/:sn/alarm 上报的 alarm_id 同值（即平台告警 ID），标识本文件为告警证据（截图/clip），优先级高于 mission_id；取证任务场景取自 mission_start 下发的 alarm_id 透传
       "filename": "patrol_01.mp4",
       "file_size": 104857600,
       "mime_type": "video/mp4",
