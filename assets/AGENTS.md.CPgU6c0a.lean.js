@@ -1,0 +1,1 @@
+import{_ as o,o as t,c as r,a7 as a}from"./chunks/framework.BXGGzYSR.js";const g=JSON.parse('{"title":"睿度文档工程","description":"","frontmatter":{},"headers":[],"relativePath":"AGENTS.md","filePath":"AGENTS.md"}'),s={name:"AGENTS.md"};function i(d,e,l,n,c,p){return t(),r("div",null,[...e[0]||(e[0]=[a("",8)])])}const _=o(s,[["render",i]]);export{g as __pageData,_ as default};
