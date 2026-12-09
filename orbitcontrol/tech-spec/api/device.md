@@ -472,6 +472,7 @@ device_state
 | active    | ACTIVE    | 运行中                          |
 | critical  | CRITICAL  | 出现严重异常                    |
 | emergency | EMERGENCY | 严重故障（进入 fail-safe 模式） |
+| estop     | ESTOP     | 急停按钮按下（物理急停，禁止移动操作） |
 | poweroff  | POWEROFF  | 正在断电或关闭系统              |
 
 ### 电池状态
