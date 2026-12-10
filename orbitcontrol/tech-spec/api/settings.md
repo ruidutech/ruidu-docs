@@ -1,6 +1,6 @@
 # 设备配置相关 API
 
-设备运行时配置（settings）的下发与上报。配置按**模块**组织，首个模块为 `gimbal`（云台相机）。设备可经平台下发或自有配置页面变更配置，变更后上报，**以设备端生效值为准**。
+设备运行时配置（settings）的下发与上报。配置按**模块**组织，模块键为 `{component_type}.{component_name}` 点分复合键（与心跳 `components` 同构），首个模块为 `camera.gimbal`（云台相机）。设备可经平台下发或自有配置页面变更配置，变更后上报，**以设备端生效值为准**。
 
 ::: tip 新增 2026-12-09（设备配置下发）
 新增 retained 配置通道 `settings/set` + `settings/report`，配置项可选、仅传输需变更项。首个模块：云台相机 RTSP 传输参数（单包大小 / 分辨率 / 码率）。
@@ -23,9 +23,9 @@
     "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "DEVICE-001",
     "data": {
-      "gimbal": { // ← 新增 2026-12-09（平台下发）：云台相机模块，键为 component_name
+      "camera.gimbal": { // ← 新增 2026-12-09（平台下发）：云台相机模块，键为点分复合键
         "rtsp_packet_size?": 768, // ← 新增 2026-12-09（设备端实现）：RTSP/RTP 单包大小（字节）
-        "resolution?": "1080p", // ← 新增 2026-12-09（设备端实现）：分辨率预设枚举 1080p | 720p
+        "resolution?": "1080p", // ← 新增 2026-12-09（设备端实现）：分辨率预设枚举 1080p | 720p | 360p
         "bitrate_kbps?": 4096 // ← 新增 2026-12-09（设备端实现）：视频码率（kbps）
       }
     }
@@ -33,9 +33,9 @@
   ```
 
 - **字段说明**
-  - `data` 模块 → 字段两层嵌套；模块键 = 组件规范名 `component_name`（云台相机 = `gimbal`，component_id 106，见 [Component ID 分配规范](../design/component-id.md)）
+  - `data` 模块 → 字段两层嵌套；模块键 = **`{component_type}.{component_name}` 点分复合键**（云台相机 = `camera.gimbal`，component_id 106），与心跳 `components` 同一寻址规范，见 [Component ID 分配规范](../design/component-id.md)
   - 所有字段可选（`?` 标记）：仅携带需变更项，未携带项设备保持现状
-  - 字段契约见[云台相机](#云台相机gimbal)
+  - 字段契约见[云台相机](#云台相机cameragimbal)
 
 - **接口说明**
   - 设备选择性应用携带项，未携带项保持现状；消息可能重复投递（QoS 1 + retained），须幂等应用
@@ -59,7 +59,7 @@
     "serial_number": "DEVICE-001",
     // 数据结构与 settings/set 的 data 相同，携带受管项当前生效值
     "data": {
-      "gimbal": {
+      "camera.gimbal": {
         "rtsp_packet_size": 768,
         "resolution": "1080p",
         "bitrate_kbps": 4096
@@ -76,11 +76,11 @@
 
 | 模块 | 组件 | 配置项 | 状态 |
 | ---- | ---- | ------ | ---- |
-| `gimbal` | 云台相机（component_id 106） | RTSP 单包大小 / 分辨率 / 码率 | 2026-12-09 新增，设备端待适配 |
+| `camera.gimbal` | 云台相机（component_id 106） | RTSP 单包大小 / 分辨率 / 码率 | 2026-12-09 新增，设备端待适配 |
 
-新增模块在本表登记并补充字段契约小节。
+新增模块在本表登记并补充字段契约小节，模块键一律点分复合键。
 
-### 云台相机（gimbal）
+### 云台相机（camera.gimbal）
 
 | 字段 | 类型 | 必填 | 说明 |
 | ---- | ---- | ---- | ---- |

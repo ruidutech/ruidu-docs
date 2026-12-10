@@ -70,8 +70,7 @@
 - **字段说明**
   - `initialization_state`: 初始化状态。`initialized` 表示当前设备位姿已就绪（激光雷达点云与环境匹配，具备任务执行前提）。仅在 [部署环境同步](#部署环境同步) 的 `coordinate_frame = map`（本地地图模式）下有意义；wgs84 模式的定位状态看 GPS 组件的 [GPS状态](#gps状态)。未携带时视为未知（如旧固件）。取值见 [初始化状态](#初始化状态)
   - `components`: 组件负载表。**key 为 `"{component_type}.{component_name}"` 点分复合键**（如 `camera.front` / `camera.gimbal` / `gps.main` / `imu.main`，取值见 [Component ID 分配规范](../design/component-id.md) 的 type / name 字段）
-    - name 单独**不唯一**（如 `main` 有主控/激光雷达/IMU/GPS 四个），唯一约束是 type + name
-    - 点分可逆：按首个 `.` 拆分，前段为 type、其余为 name
+    - 键由分配表注册保证**全员唯一**（name 单独不唯一，如 `main` 有主控/激光雷达/IMU/GPS 四个），是**不透明寻址标识**：身份解析不拆键反推 type/name，以 value.id 为权威
     - 未知组件 key 约定为 `other.component_{id}`
     - value 为对象：
       - `id`: 组件 ID，遵循 [MAVLink Component ID](https://mavlink.io/en/messages/common.html#MAV_COMPONENT) 标准（摄像头 `100`-`106`、激光雷达 `50`-`51`、毫米波雷达 `60`-`67`、灯光 `70`-`79`、`IMU 200`、`GPS 220` 等）。**`id` 为权威标识**，平台解析以 value.id 为准，不依赖 key

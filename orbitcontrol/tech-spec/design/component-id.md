@@ -10,7 +10,7 @@
 
 参考 MAVLink 标准，Orbit 系统的 Component ID 分配如下：
 
-| Component ID | 组件类型 | 说明 | 复合键（`{type}.{name}`，心跳 components 的 key） |
+| Component ID | 组件类型 | 说明 | 组件寻址键（`{type}.{name}`，见[组件寻址键](#组件寻址键全协议约束)） |
 |-------------|---------|------|---------|
 | 1 | MAV_COMP_ID_AUTOPILOT1 | 飞控/主控制器 | `device.main` |
 | 25 | MAV_COMP_ID_USER1 | 语音播报喇叭 | `audio.megaphone` |
@@ -70,9 +70,15 @@ enum ComponentType {
 | Light | 方位/功能 | `front`（前大灯），预留 `rear`、`fog`（雾灯）等 |
 | IMU/GPS | 功能描述 | `main`, `primary`, `secondary` |
 
-> ⚠️ `component_name` 单独**不唯一**（如 `main` 有主控/激光雷达/IMU/GPS 四个），
-> 唯一约束是 `component_type + component_name`（心跳 `components` 的 key 即
-> `"{type}.{name}"` 点分复合键，见 [心跳](../api/device.md#心跳)）。
+## 组件寻址键（全协议约束）
+
+凡按字符串键寻址组件的协议载荷——心跳 `components`、[settings](../api/settings.md) 模块键、以及未来新增通道——一律使用 **`{component_type}.{component_name}` 点分复合键**（如 `camera.gimbal`、`gps.main`）：
+
+- **全员唯一**：`component_name` 单独不唯一（如 `main` 有主控/激光雷达/IMU/GPS 四个），唯一约束是 `component_type + component_name`，由本分配表注册保证；新增组件先登记再使用
+- **不透明寻址标识**：身份解析以 `component_id` 为权威（心跳 value.id），消费方不拆键反推 type/name
+- **代码侧嵌套映射（TOML 式）**：点分键仅存在于 wire；映射到代码对象时用嵌套结构（如 `camera.gimbal` ↔ `camera → gimbal`），避免出现带点号的变量名/属性名。Rust 用 serde rename 声明式映射，TS 在 API 边界 flatten/unflatten，DB 列按 component_type 组织（列内按 component_name 嵌套）
+- 未知组件键约定 `other.component_{id}`
+- ⚠️ 键格式已被第三方应用经 WS 消费，**不得变更分隔符或键形**
 
 ## Display Name 显示名
 

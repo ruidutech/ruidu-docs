@@ -55,6 +55,8 @@ MQTT 标准 不支持 `{}` 占位符，需使用 `显式路径`， 通配符仅�
 
 采用结构化 `JSON` 作为消息体，包含元信息字段：
 
+> **组件寻址约束**：载荷中凡按字符串键寻址设备组件（心跳 `components`、`settings` 模块键等），一律使用 `{component_type}.{component_name}` 点分复合键，键由分配表注册保证全员唯一，见 [Component ID 分配规范](../design/component-id.md#组件寻址键全协议约束)。
+
 ```json
 {
   "msg_id": "uuid-456",                 // 消息ID，仅使用与需要Ack的消息
