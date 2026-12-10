@@ -79,7 +79,14 @@
 portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一航点；portal 取自地图
 同步清单 `map_links`（[map.md](./map.md#地图同步广播)），多图链路（A→B→C）
 逐对展开。设备端实现。以下情形任务回执 `denied`：途经图未安装、`map_version`
-与设备本地已装版本不一致、无可用连接（enabled 的 map_links 缺失或不可达）。
+与设备本地已装版本不一致、无可用连接（enabled 的 map_links 缺失、方向不可达
+或 portal 不可达）。
+:::
+
+::: tip 变更 2026-12-10（map_links 方向）
+连接新增 `direction` 字段（语义见 [map.md](./map.md#地图同步广播)）；跨图展开
+按方向过滤连接，单向连接反向视为无可用连接（`denied`）。设备端实现（规划过滤），
+平台实现（字段下发）。
 :::
 
 ### 任务回执
