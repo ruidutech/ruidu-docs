@@ -189,6 +189,84 @@
 
   > focus_type 参考 [对焦模式](#对焦模式)
 
+### 日夜模式设置（IR-cut）
+
+- **协议类型**: MQTT（统一命令通道）
+- **接口地址**: `device/:serial_number/command`（`data.type = set_ir_cut`）
+- **接口方向**: 平台 -> 设备
+- **QoS**: 1
+- **请求参数**
+
+  ```json
+  {
+    "msg_id": "uuid-789",
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
+    "serial_number": "sn-191",
+    "data": {
+      "type": "set_ir_cut", // [!code ++] 新增 2026-12-10（设备端实现）：日夜模式设置命令
+      "ir_cut_type": "ir_cut_type_switch" // [!code ++] 新增 2026-12-10（设备端实现）：设置模式，当前仅 switch（翻转）
+    }
+  }
+  ```
+
+- **字段说明**
+
+  - `ir_cut_type`: 设置模式，取值见 [IR-cut 设置模式](#ir-cut-设置模式)；当前仅 `ir_cut_type_switch`（日↔夜翻转），绝对模式（day/night/auto）预留字典扩展
+
+- **回执**: `device/:serial_number/command_ack`（`msg_id` 回显，格式见 [MQTT 协议规范](./mqtt_convention.md)的 command_ack 章节）
+
+  | result      | 设备侧场景                             |
+  | ----------- | -------------------------------------- |
+  | accepted    | IR-cut 滤光片已翻转                    |
+  | unsupported | 固件不支持日夜模式控制                 |
+  | failed      | 翻转失败（message 携带原因）           |
+
+- **接口说明**
+
+  - 无模式状态读回：回执仅表达受理，实际效果以视频画面为准
+  - 翻转非幂等：同 `msg_id` 的重复投递（QoS 1）设备须去重，不得重复执行
+
+### 电子透雾设置
+
+- **协议类型**: MQTT（统一命令通道）
+- **接口地址**: `device/:serial_number/command`（`data.type = set_defog`）
+- **接口方向**: 平台 -> 设备
+- **QoS**: 1
+- **请求参数**
+
+  ```json
+  {
+    "msg_id": "uuid-789",
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
+    "serial_number": "sn-191",
+    "data": {
+      "type": "set_defog", // [!code ++] 新增 2026-12-10（设备端实现）：电子透雾设置命令
+      "defog_value": 16, // [!code ++] 新增 2026-12-10（设备端实现）：step=调整量（非零，-32..32）；absolute=目标等级（0-255）
+      "defog_type": "defog_type_step" // [!code ++] 新增 2026-12-10（设备端实现）：设置模式 step / absolute
+    }
+  }
+  ```
+
+- **字段说明**
+
+  - `defog_type`: 设置模式，取值见 [透雾设置模式](#透雾设置模式)
+  - `defog_type_step`: 相对调整。设备读取当前透雾值 + `defog_value`，钳位 `0`-`255` 后按绝对值写入；`defog_value` 非零且绝对值 ≤ 32
+  - `defog_type_absolute`: 绝对设置。`defog_value` 为目标等级 `0`-`255`；设备默认值 `32`，恢复默认 = `absolute 32`
+
+- **回执**: `device/:serial_number/command_ack`（`msg_id` 回显，格式见 [MQTT 协议规范](./mqtt_convention.md)的 command_ack 章节）
+
+  | result      | 设备侧场景                                       |
+  | ----------- | ------------------------------------------------ |
+  | accepted    | 透雾值已按命令写入                               |
+  | denied      | 参数不合法（absolute 超 0-255、step 为 0 或超范围） |
+  | unsupported | 固件不支持电子透雾                               |
+  | failed      | 写入失败（message 携带原因）                     |
+
+- **接口说明**
+
+  - 设备仅支持绝对值写入；step 模式的当前值解析在设备端完成，平台无当前值读回通道、不持有透雾状态
+  - absolute 幂等（重复写入同值忽略但仍回执 `accepted`）；step 非幂等，同 `msg_id` 的重复投递（QoS 1）设备须去重
+
 ### 开始推流 / 结束推流
 
 视频推流信令（含多路摄像头）已移至 [视频流相关 API](./stream.md)。
@@ -217,3 +295,16 @@
 | focus_type_step       | FOCUS_TYPE_STEP       | 按指定步长         |
 | focus_type_continuous | FOCUS_TYPE_CONTINUOUS | 连续调整，默认方式 |
 | focus_type_auto       | FOCUS_TYPE_AUTO       | 自动               |
+
+### IR-cut 设置模式
+
+| value             | name              | desc                       |
+| ----------------- | ----------------- | -------------------------- |
+| ir_cut_type_switch | IR_CUT_TYPE_SWITCH | 翻转（日↔夜），当前唯一取值 |
+
+### 透雾设置模式
+
+| value               | name                | desc                                   |
+| ------------------- | ------------------- | -------------------------------------- |
+| defog_type_step     | DEFOG_TYPE_STEP     | 按指定步长相对调整（设备端解析当前值） |
+| defog_type_absolute | DEFOG_TYPE_ABSOLUTE | 绝对目标值（0-255，设备默认 32）       |
