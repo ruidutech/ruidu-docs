@@ -85,6 +85,7 @@ export const orbitcontrolSidebar: DefaultTheme.SidebarItem[] = [
       { text: "云台相关", link: "/orbitcontrol/tech-spec/api/gimbal" },
       { text: "视频流相关", link: "/orbitcontrol/tech-spec/api/stream" },
       { text: "设备配置相关", link: "/orbitcontrol/tech-spec/api/settings" },
+      { text: "设备证书相关", link: "/orbitcontrol/tech-spec/api/certificate" },
       { text: "语音对讲相关", link: "/orbitcontrol/tech-spec/api/intercom" },
       { text: "机械臂相关", link: "/orbitcontrol/tech-spec/api/manipulator" },
       { text: "地图相关", link: "/orbitcontrol/tech-spec/api/map" },
