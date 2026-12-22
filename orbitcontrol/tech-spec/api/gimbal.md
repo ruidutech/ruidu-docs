@@ -225,11 +225,11 @@
 
 - **回执**: `device/:serial_number/command_ack`（`msg_id` 回显，格式见 [MQTT 协议规范](./mqtt_convention.md)的 command_ack 章节）
 
-  | result      | 设备侧场景                             |
-  | ----------- | -------------------------------------- |
-  | accepted    | IR-cut 滤光片已翻转                    |
-  | unsupported | 固件不支持日夜模式控制                 |
-  | failed      | 翻转失败（message 携带原因）           |
+  | result      | 设备侧场景                   |
+  | ----------- | ---------------------------- |
+  | accepted    | IR-cut 滤光片已翻转          |
+  | unsupported | 固件不支持日夜模式控制       |
+  | failed      | 翻转失败（message 携带原因） |
 
 - **接口说明**
 
@@ -265,17 +265,21 @@
 
 - **回执**: `device/:serial_number/command_ack`（`msg_id` 回显，格式见 [MQTT 协议规范](./mqtt_convention.md)的 command_ack 章节）
 
-  | result      | 设备侧场景                                       |
-  | ----------- | ------------------------------------------------ |
-  | accepted    | 透雾值已按命令写入                               |
+  | result      | 设备侧场景                                          |
+  | ----------- | --------------------------------------------------- |
+  | accepted    | 透雾值已按命令写入                                  |
   | denied      | 参数不合法（absolute 超 0-255、step 为 0 或超范围） |
-  | unsupported | 固件不支持电子透雾                               |
-  | failed      | 写入失败（message 携带原因）                     |
+  | unsupported | 固件不支持电子透雾                                  |
+  | failed      | 写入失败（message 携带原因）                        |
 
 - **接口说明**
 
   - 设备仅支持绝对值写入；step 模式的当前值解析在设备端完成，平台无当前值读回通道、不持有透雾状态
   - absolute 幂等（重复写入同值忽略但仍回执 `accepted`）；step 非幂等，同 `msg_id` 的重复投递（QoS 1）设备须去重
+
+### 重启云台
+
+云台重启走统一命令通道的 `reboot` 命令（见[重启组件](./device.md#重启组件)，`component_id = 106`）。云台被手动扳动后，回中（[云台方向控制](#云台方向控制)的 `reset`）位置异常时使用，重启后云台重新建立零位。
 
 ### 开始推流 / 结束推流
 
@@ -293,10 +297,11 @@
 
 ### 调焦模式
 
-| value                | name                 | desc               |
-| -------------------- | -------------------- | ------------------ |
-| zoom_type_step       | ZOOM_TYPE_STEP       | 调整指定步长       |
-| zoom_type_continuous | ZOOM_TYPE_CONTINUOUS | 连续调焦，默认方式 |
+| value                  | name                   | desc                       |
+| ---------------------- | ---------------------- | -------------------------- |
+| zoom_type_step         | ZOOM_TYPE_STEP         | 调整指定步长               |
+| zoom_type_continuous   | ZOOM_TYPE_CONTINUOUS   | 连续调焦，默认方式         |
+| zoom_type_focal_length | ZOOM_TYPE_FOCAL_LENGTH | 指定焦距，1x / 2x / 4x ... |
 
 ### 对焦模式
 
@@ -308,8 +313,8 @@
 
 ### IR-cut 设置模式
 
-| value             | name              | desc                       |
-| ----------------- | ----------------- | -------------------------- |
+| value              | name               | desc                        |
+| ------------------ | ------------------ | --------------------------- |
 | ir_cut_type_switch | IR_CUT_TYPE_SWITCH | 翻转（日↔夜），当前唯一取值 |
 
 ### 透雾设置模式

@@ -368,6 +368,52 @@
   - `key` 模式下本地文件缺失的降级策略（内置兜底音/忽略）见 [voice.md](./voice.md)「播放与降级」
   - 与任务 waypoint 动作 `play_voice` 同一词表，参数语义一致（见[任务执行](./mission.md)）
 
+## 设备管理
+
+### 重启组件
+
+- **协议类型**: MQTT（统一命令通道）
+- **接口地址**: `device/:serial_number/command`（`data.type = reboot`）
+- **接口方向**: 平台 -> 设备
+- **QoS**: 1
+- **请求参数**
+
+  ```json
+  {
+    "msg_id": "uuid-789",
+    "timestamp": 1757403776000, // Unix 时间戳（毫秒）
+    "serial_number": "sn-191",
+    "data": {
+      "type": "reboot", // [!code ++] 新增 2026-12-22（设备端实现）：重启指定组件
+      "component_id": 106 // [!code ++] 新增 2026-12-22（设备端实现）：目标组件 ID（必填，106 = 云台摄像头）
+    }
+  }
+  ```
+
+- **字段说明**
+
+  - `component_id`: 目标组件 ID（必填），取值见 [Component ID 分配规范](../design/component-id.md)（如 `106` = 云台摄像头）。一次重启一个组件；`0` 是 MAVLink 广播 id（`MAV_COMP_ID_ALL`），不是合法取值，缺省或为 `0` 均回执 `denied`
+
+- **回执**: `device/:serial_number/command_ack`（`msg_id` 回显，格式见 [MQTT 协议规范](./mqtt_convention.md)的 command_ack 章节）
+
+  | result        | 设备侧场景                              |
+  | ------------- | --------------------------------------- |
+  | accepted      | 已受理，组件开始重启                    |
+  | in_progress   | 该组件上一次重启尚未完成（不重复触发）  |
+  | temp_rejected | 当前状态不允许重启，可重试              |
+  | denied        | 参数不合法（`component_id` 缺省或为 0） |
+  | unsupported   | 组件不存在，或固件不支持重启该组件      |
+  | failed        | 重启失败（message 携带原因）            |
+
+- **接口说明**
+
+  - 恢复类动作，非常规控制。如云台被手动扳动后回中位置异常，重启云台摄像头（`106`）使其重新建立零位
+  - 设备**先回执再重启**：回执仅表达受理，不等重启完成；重启期间该组件功能中断，完成后自行恢复
+  - 组件是否存在、是否支持重启由设备判断，不支持的回执 `unsupported`
+
+- **Mavlink 参考**
+  - [MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN](https://mavlink.io/en/messages/common.html#MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN)
+
 ## 部署环境同步
 
 ### 平台下发环境/配置信息
