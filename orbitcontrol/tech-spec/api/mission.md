@@ -353,7 +353,7 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
   }
   ```
 
-- **失败必答**（新增 `result` / `message` 字段，**平台已实现、设备端待适配**）：`media_upload/req` 处理失败时平台同样经由本接口应答（msg_id 回显关联，不再静默中断），设备按 `result` 分流——`denied` 为请求侧问题（未知设备 / 参数 / 业务规则），修正后重发；`failed` 为平台侧故障，可退避后重新发起 `media_upload/req`。失败时凭证字段缺省。`result` 字典与 MAVLink [COMMAND_ACK](https://mavlink.io/en/messages/common.html#COMMAND_ACK) 对齐，与 `command_ack` 接口共用同一词表
+- **失败必答**（新增 `result` / `message` 字段，**平台已实现、设备端待适配**）：`media_upload/req` 处理失败时平台同样经由本接口应答（msg_id 回显关联，不再静默中断），设备按 `result` 分流——`denied` 为请求侧问题（未知设备 / 参数 / 业务规则），修正后重发；`failed` 为平台侧故障，可退避后重新发起 `media_upload/req`。设备离线（心跳超时）期间的申请同样回 `denied`（`message` 形如 `DEVICE[<sn>] offline`），设备端应停止重试、上线后再发。失败时凭证字段缺省。`result` 字典与 MAVLink [COMMAND_ACK](https://mavlink.io/en/messages/common.html#COMMAND_ACK) 对齐，与 `command_ack` 接口共用同一词表
 
 ### 媒体文件上传完成通知
 
