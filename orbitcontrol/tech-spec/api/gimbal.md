@@ -59,10 +59,15 @@
     "serial_number": "sn-191",
     "data": {
       "interval": 2.0, // 抓拍间隔，0表示只拍一张
-      "numbers": 5 // 抓拍张数，0表示无限制
+      "numbers": 5, // 抓拍张数，0表示无限制
+      "passthrough?": "casv:task:125:pt:3:n:2" // [!code ++] 新增 2026-12-18（设备端实现）：外部关联值
     }
   }
   ```
+
+- **字段说明**
+
+  - `passthrough`（可选）：调用方提供的外部关联值，≤ 255 字符，平台与设备均不解析、不改写。本次抓拍产生的每个文件上传时在 [`media_upload/req`](./mission.md#媒体文件上传请求) 的 `passthrough` 原样回传开始时收到的值；未携带则上传时省略
 
 ### 结束抓拍
 
@@ -109,10 +114,15 @@
     "timestamp": 1757403776000, // Unix 时间戳（毫秒）
     "serial_number": "sn-191",
     "data": {
-      "duration_seconds": 1 // 录像时长，单位秒，0 表示一直录像，直到收到 `stop_record` 消息
+      "duration_seconds": 1, // 录像时长，单位秒，0 表示一直录像，直到收到 `stop_record` 消息
+      "passthrough?": "casv:task:125:pt:3:n:2" // [!code ++] 新增 2026-12-18（设备端实现）：外部关联值
     }
   }
   ```
+
+- **字段说明**
+
+  - `passthrough`（可选）：语义同「开始抓拍」。本次录像产生的全部文件（多路摄像头、分片）回传开始时收到的值；`stop_record` 不携带
 
 ### 结束录像
 

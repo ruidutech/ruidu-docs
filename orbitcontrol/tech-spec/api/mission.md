@@ -51,11 +51,13 @@
             {
               "type": "start_capture", // 拍照，参数定义同云台控制「开始抓拍」
               "numbers": 1,
-              "interval": 0
+              "interval": 0,
+              "passthrough?": "casv:task:125:pt:3:n:2" // [!code ++] 新增 2026-12-18（设备端实现）：外部关联值，语义同云台控制「开始抓拍」
             },
             {
               "type": "start_record",
-              "duration_seconds": 1 // 录像时长，单位秒
+              "duration_seconds": 1, // 录像时长，单位秒
+              "passthrough?": "casv:task:125:pt:3:n:2" // [!code ++] 新增 2026-12-18（设备端实现）：外部关联值，语义同云台控制「开始录像」
             }
           ]
         }
@@ -298,6 +300,7 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
       "mission_id?": "uuid-xxx", // 不传或传 null 时表示手动模式下的媒体文件
       "execution_id?": "uuid-987", // 同上
       "alarm_id?": "uuid-301", // 告警关联键：与 device/:sn/alarm 上报的 alarm_id 同值（即平台告警 ID），标识本文件为告警证据（截图/clip），优先级高于 mission_id；取证任务场景取自 mission_start 下发的 alarm_id 透传
+      "passthrough?": "casv:task:125:pt:3:n:2", // [!code ++] 新增 2026-12-18（设备端实现）：外部关联值
       "filename": "patrol_01.mp4",
       "file_size": 104857600,
       "mime_type": "video/mp4",
@@ -329,6 +332,10 @@ portal → 切换地图 → portal 固定位姿重定位 → 继续执行下一�
     }
   }
   ```
+
+- **字段说明**
+
+  - `passthrough`：产生该文件的 `start_capture` / `start_record`（含任务动作）带有时原样回传，不带则省略；规则见 [云台控制「开始抓拍」](./gimbal.md#开始抓拍)
 
 ### 媒体文件上传响应
 
