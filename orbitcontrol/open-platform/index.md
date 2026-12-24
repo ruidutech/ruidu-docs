@@ -618,12 +618,13 @@ Content-Type: application/json
 
 ### 6.16 画廊管理 /galleries
 
-媒体画廊接口，用于获取媒体资源。
+媒体画廊接口，用于获取和删除媒体资源。删除只做标记，文件在保留期后清除。
 
 | 方法 | 路径              | 功能             | 所需权限 |
 | ---- | ----------------- | ---------------- | -------- |
 | GET  | /galleries        | 获取媒体画廊列表 | -        |
 | GET  | /galleries/`{id}` | 获取媒体资产详情 | -        |
+| DELETE | /galleries/`{id}` | 删除媒体资产（标记删除，文件到期清除） | device:delete |
 
 ### 6.17 警报上报 /alarms/report
 
