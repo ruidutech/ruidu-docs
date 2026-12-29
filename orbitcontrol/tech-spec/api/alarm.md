@@ -78,6 +78,8 @@
 | `access_anomaly` | 门禁异常 | warning |
 | `person_fallen` | 人员倒地 | critical |
 | `zone_occupied` | 禁占区占用 | warning |
+| `crowd_gathering` | 人群聚集 | warning |
+| `garbage_observed` | 垃圾满溢 | warning |
 
 ## 平台处理规则
 
