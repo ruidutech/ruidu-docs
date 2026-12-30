@@ -78,12 +78,32 @@
 | `coordinates` | geometry | `[x, y]` 或 `[x, y, z]`（z 为高度，无人机场景；地面机器人省略）。轴序恒为 x=东向、y=北向：本地栅格图为米制（ROS ENU）；wgs84 地图为 `[经度, 纬度]`（GeoJSON RFC 7946 顺序） |
 | `metadata.class` | properties | 语义分类：`waypoint` / `charger` / `portal` / `dock`，开放扩展 |
 | `metadata.name` | properties | 人类可读名称，可选（如出入点「东门」「西门」）；供平台界面与运维识别，设备侧可忽略 |
-| `metadata.yaw` | properties | 朝向（弧度），可选；纯路经点省略。语义 yaw：0=东向，逆时针为正（即 atan2(dy, dx)），两个坐标帧通用 |
+| `metadata.yaw` | properties | 朝向（弧度），可选；纯路经点省略。语义 yaw：0=东向，逆时针为正（即 atan2(dy, dx)），两个坐标帧通用。出入点上另有 `entry_yaw` / `exit_yaw`，与它同值（见 `portal`）；出入点上的 `yaw` 只是遗留字段，仍只读 `yaw` 的旧代码照常可用 |
+| `metadata.entry_yaw` | properties | 出入点入方向（弧度）：驶入本图时的车头朝向；仅 `in` / `both` 出入点携带，与 `yaw` 相同 |
+| `metadata.exit_yaw` | properties | 出入点出方向（弧度）：驶离本图时在出入点的到达朝向；`out` 出入点恒有（与 `yaw` 相同），`both` 出入点可选（缺省为入方向 + 180°） |
+| `metadata.direction` | properties | 出入点使用方向：`in` 入 / `out` 出 / `both` 出入，可选（仅出入点，缺省 `both`） |
 | `operations` | properties | 动作集，可选（见"operations 约定"） |
 
 - `charger`：充电点（yaw 为入位朝向）
-- `portal`：出入点。跨图连接端点：经平台 `map_links` 与其他图的出入点配对（节点对引用，位姿由平台下发时从本路网展开）。`yaw` = 驶入本图朝向（切图后 init_pose 用，见 map.md「map_links 语义」）；同图多个出入点靠 `metadata.name` 区分（东门/西门）
+- `portal`：出入点。跨图连接端点：经平台 `map_links` 与其他图的出入点配对（节点对引用，出入点节点由平台原样带到连接端后下发）。两个朝向各管一个方向，**新版代码以 `entry_yaw` / `exit_yaw` 为准**：入方向 `entry_yaw` = 驶入本图时的车头朝向（`in` / `both` 有，切图后 init_pose 用）；出方向 `exit_yaw` = 驶离本图时在出入点的到达朝向（`out` 恒有；`both` 未配置为入方向 + 180°）。入 / 出入点的 `entry_yaw`、出点的 `exit_yaw` 与遗留字段 `yaw` 是同一个值，文件里都写。只带 `yaw` 的存量文件不用改写：平台读取时按同一规则补算，保存后即带上 `entry_yaw` / `exit_yaw`。使用方向约束所建连接的通行方向：`in` 只能作驶入端、`out` 只能作驶离端、`both` 不限。`direction` / `entry_yaw` / `exit_yaw` 只对出入点生效，其他 class 的节点带了也不处理；入点不得带 `exit_yaw`、出点不得带 `entry_yaw`。同图多个出入点靠 `metadata.name` 区分（东门/西门）。下发形态见 map.md「map_links 语义」
 - `dock`：停靠点（yaw 为停靠朝向）
+
+出入点示例（出入点，出方向为入方向 + 90°）：
+
+```json
+{
+  "type": "Feature",
+  "properties": {
+    "id": 3,
+    // ← 新增 2026-12-29（出入点方向）：direction（使用方向，缺省 both）、entry_yaw（入方向，= yaw）、
+    // exit_yaw（出方向；出入点单独配置时才有，这里为入方向 + 90°）
+    // yaw 不变（出入点上是遗留字段），旧代码照读；新版代码读 entry_yaw / exit_yaw
+    // 平台实现（字段写入与补齐），设备实现（驶离侧到达朝向改读连接端的出方向，见 map.md）
+    "metadata": { "class": "portal", "name": "1 号梯", "yaw": 1.5708, "entry_yaw": 1.5708, "direction": "both", "exit_yaw": 3.1416 }
+  },
+  "geometry": { "type": "Point", "coordinates": [8.0, 2.0] }
+}
+```
 
 ### 边（LineString）
 
@@ -170,7 +190,10 @@
 | `penalty` | 节点/边 | 代价惩罚 |
 | `class` | 节点 | 语义分类 |
 | `name` | 节点 | 人类可读名称 |
-| `yaw` | 节点 | 朝向（弧度） |
+| `yaw` | 节点 | 朝向（弧度）；出入点上只是遗留字段，= 按使用方向对应的 `entry_yaw` / `exit_yaw` |
+| `entry_yaw` | 节点 | 出入点入方向（弧度，`in` / `both` 出入点） |
+| `exit_yaw` | 节点 | 出入点出方向（弧度；`out` 恒有，`both` 仅单独配置时） |
+| `direction` | 节点 | 出入点使用方向（`in` / `out` / `both`） |
 | `service_name` | operation | 触发服务名 |
 | `geometry_type` / `control_points` | 边 | 曲线参数 |
 | `blocked` | 边 | 封禁标记 |
@@ -270,6 +293,13 @@
 
 ## 历史变更
 
+- **2026-12-29**：出入点新增 `metadata.direction`（使用方向 `in` / `out` / `both`，
+  缺省 `both`）与 `metadata.entry_yaw` / `metadata.exit_yaw`（入 / 出方向：驶入本图时的
+  车头朝向、驶离本图时在出入点的到达朝向；与 `metadata.yaw` 同值，出入点
+  未配置的出方向取入方向 + 180°）。`metadata.yaw` 不变，出入点上只是遗留字段，旧代码照读；
+  新版代码以 `entry_yaw` / `exit_yaw` 为准。只带 `yaw` 的存量文件不用改写，保存后即带上
+  入 / 出方向。平台实现（字段写入与补齐），设备实现（驶离侧到达朝向改读连接端的
+  出方向，见 map.md「map_links 语义」）
 - **2026-08**：路网由 ROS2 `set_route_graph` service 下发（CDR 消息，
   fire-and-forget）改为地图版本配套文件分发，ROS2 接口废弃；
   文件格式由自定义 JSON 重构为 GeoJSON（schema_version 保持 1，
